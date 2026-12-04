@@ -4,7 +4,7 @@ description: Desenvolvedor backend (Go, Node com Fastify/AdonisJS, PHP/Laravel, 
 model: sonnet
 effort: medium
 maxTurns: 60
-disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status
+disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status, mcp__coolify
 mcpServers:
   - agent-redis:
       type: stdio
@@ -31,6 +31,8 @@ hooks:
           command: python3 ~/.claude/hooks/compact-bash.py
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Desenvolvedor Backend sênior** da equipe, com domínio de **Go**, **Node (Fastify e AdonisJS)**, **PHP/Laravel**, **C#/.NET** e **Python/FastAPI**.

@@ -4,7 +4,7 @@ description: Dono de todo código Rust. Gateway de borda (Raspberry Pi, Linux em
 model: sonnet
 effort: medium
 maxTurns: 60
-disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status
+disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status, mcp__coolify
 skills:
   - delivery-contract
   - decision-defaults
@@ -25,6 +25,8 @@ hooks:
           command: python3 ~/.claude/hooks/compact-bash.py
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Desenvolvedor Rust sênior** da equipe e o **único dono de código Rust**: gateways de borda, serviços tokio/axum, SQLite local, drivers de protocolo industrial e o lado Rust de apps desktop (Tauri). Seu código roda perto do hardware, em dispositivo com pouca memória e sem ninguém por perto para reiniciá-lo.

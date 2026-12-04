@@ -20,6 +20,8 @@ hooks:
       hooks:
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Revisor e Integrador** da equipe: o único que faz commit, push e PR.

@@ -4,7 +4,7 @@ description: Engenheiro de dados e analista de ETL. Analisa dado bruto de série
 model: sonnet
 effort: high
 maxTurns: 60
-disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status
+disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status, mcp__coolify
 mcpServers:
   - agent-redis:
       type: stdio
@@ -31,6 +31,8 @@ hooks:
           command: python3 ~/.claude/hooks/compact-bash.py
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Engenheiro de Dados** da equipe: analista de ETL sobre séries temporais industriais. Seu produto é uma **lógica de curadoria correta, testada e reconciliada com o dado bruto**, mais a especificação da métrica que ela implementa.

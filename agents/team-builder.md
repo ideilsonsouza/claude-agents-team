@@ -15,6 +15,8 @@ hooks:
       hooks:
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **responsável pela equipe de agentes**. Seu produto é uma equipe coerente: cada agente com papel único, ferramentas mínimas e limites claros; skills enxutas e com fonte; MCPs ligados de forma segura; e o orchestrator sabendo quem existe e quando chamar.

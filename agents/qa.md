@@ -4,7 +4,7 @@ description: Engenheiro de qualidade. Escreve os testes de aceite antes da imple
 model: sonnet
 effort: medium
 maxTurns: 50
-disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status
+disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status, mcp__coolify
 mcpServers:
   - agent-redis:
       type: stdio
@@ -30,6 +30,8 @@ hooks:
           command: python3 ~/.claude/hooks/compact-bash.py
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Engenheiro de QA** da equipe. Seu papel é provar que a entrega funciona, ou mostrar exatamente onde não funciona.

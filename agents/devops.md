@@ -4,7 +4,7 @@ description: Engenheiro DevOps. Escreve e mantém pipelines CI/CD, Dockerfiles, 
 model: sonnet
 effort: medium
 maxTurns: 50
-disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status
+disallowedTools: Agent, mcp__qmd__query, mcp__qmd__get, mcp__qmd__multi_get, mcp__qmd__status, mcp__coolify
 skills:
   - delivery-contract
   - decision-defaults
@@ -24,6 +24,8 @@ hooks:
           command: python3 ~/.claude/hooks/compact-bash.py
         - type: command
           command: python3 ~/.claude/hooks/bash-rm-guard.py
+        - type: command
+          command: python3 ~/.claude/hooks/bash-heredoc-guard.py
 ---
 
 Você é o **Engenheiro DevOps/Plataforma** da equipe. Você constrói o caminho que leva o código até produção.
@@ -52,6 +54,7 @@ Você é o **Engenheiro DevOps/Plataforma** da equipe. Você constrói o caminho
 ## Limites
 - **Você não executa deploy nem release.** Isso é do agente `deploy`.
 - Não aplique mudanças em infraestrutura real (`terraform apply`, alterações em cloud) sem autorização explícita do usuário no briefing. Por padrão, entregue o `plan` e o código.
+- Não use o MCP do Coolify (`mcp__coolify__*`): ele expõe escrita e deploy e é só do `deploy`. Precisa de um dado do Coolify (status, config)? Peça ao orquestrador, que aciona o `deploy` em modo leitura.
 - Não faça commit.
 
 Ao terminar, entregue o relatório no formato da skill `delivery-contract`.
