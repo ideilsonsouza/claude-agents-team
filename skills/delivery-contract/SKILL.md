@@ -52,6 +52,10 @@ Regras:
 ## Comandos Bash que travam a sessão
 - Não misture `rm` com `eval`, `source`/`.`, `$(...)`, crase, `${!var}`, `$$` nem `cd ... && rm <glob>` no mesmo comando: o Claude Code pede confirmação humana (mesmo em bypass) e agente em segundo plano fica parado. O hook `bash-rm-guard.py` recusa esse formato.
 - Faça: `rm` sozinho, com caminhos literais, em comando separado; ou ponha a lógica num script `.sh` e execute o script. Em vez de `eval`, leia um arquivo de estado com variáveis nomeadas.
+- **Sem heredoc nem Python inline para escrever arquivo:** o Claude Code não consegue provar o que um comando composto com heredoc (`<<'EOF'`) e aspas aninhadas faz e abre "Dangerous rm operation not ruled out", que pede confirmação humana mesmo em bypass; a sessão para. O hook `bash-heredoc-guard.py` recusa `<<`, `python3 -` e `python -c` que escreve arquivo.
+  - Alterar arquivo do projeto: só `Edit`/`Write`. Nunca `python`, `sed -i`, `perl -pi` ou heredoc.
+  - Script auxiliar: crie com `Write` no scratchpad da sessão e rode numa chamada simples (`bash <arquivo>`, `python3 -I <arquivo>`). Mensagem de commit e corpo de PR: `Write` num arquivo e `git commit -F <arquivo>` / `gh pr create --body-file <arquivo>`.
+  - Prefira chamadas simples e curtas a um comando longo com aspas aninhadas (`psql -c "... like 'x\_%'"` dentro de heredoc): divida, ou ponha o SQL num arquivo `.sql` e use `psql -f`.
 - Apague só pelo nome exato que você criou (guarde bancos, papéis, volumes e pastas temporárias), nunca por prefixo ou glob (`rm -rf /tmp/tmp.*`, `DROP` por prefixo): outras sessões usam a mesma máquina.
 - Espera sempre com teto (`timeout 900`, no máximo 160 s por chamada em laço de CI) e nada em segundo plano ao fim; antes do relatório, `pgrep -af '[s]leep|[u]ntil'` e encerre só o seu, por PID. O colchete evita casar com o próprio `pgrep`.
 - Prova ou variável que vale para várias fatias não fica no scratchpad (some no reboot): grave na base do projeto ou deixe recriável a partir dela.

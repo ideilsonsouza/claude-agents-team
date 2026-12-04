@@ -29,7 +29,7 @@ Níveis mais altos vencem porque refletem decisões já tomadas no projeto; dive
 
 **Ambiente local (banco, cache).** Nunca crie container próprio: use os serviços de `/worksapce/opt`, que são descartáveis (só teste e dev local). Teste automatizado: `agent_test` e banco `test_*` efêmero, apagado ao fim. "Subir local" (dev para o dono usar, só com pedido explícito): admin de `~/.config/agent-db/admin.env`, banco e usuário `dev_<projeto>` com senha gerada só no `.env` da worktree, Redis em banco lógico livre de 1 a 15; o ambiente persiste e o relatório lista o que foi criado, sem senha. Serviço quebrado: recrie (`docker compose up -d`) e registre; nunca derrube, apague `data/` nem faça `FLUSHALL` ou `down -v`, porque há outras sessões usando. Detalhe: seção "Serviços locais" do `~/.claude/CLAUDE.md`. Serviço que não está em `/worksapce/opt` (MinIO, MQTT) é pergunta ao dono.
 
-**UI.** Reuse componente, token, layout e tela-modelo que já existem. Componente ou estilo novo só com justificativa no relatório (o que faltou). Sem biblioteca no projeto, siga a skill `design-system`.
+**UI.** Reuse componente, token, layout e tela-modelo que já existem. Componente ou estilo novo só com justificativa no relatório (o que faltou); padrão novo ou mudança de padrão existente é do dono (`design-system` §3, "Reuso de padrões"). Sem biblioteca no projeto, siga a skill `design-system`.
 
 **Dúvida de requisito pequena** (limite, ordenação padrão, tamanho de página, texto de mensagem): escolha o valor mais conservador e comum, registre como suposição.
 

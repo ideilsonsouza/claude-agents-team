@@ -20,6 +20,9 @@ Na dúvida entre dois tamanhos, escolha o maior. Fiscal, pagamento, dado pessoal
 ## Local
 `<pasta de specs>/<AAAA-MM-DD>-<feature>/`, onde a pasta segue a política de artefatos do `structure.md`: `internal` → `<base>/specs/`; `repo` → `docs/specs/`. Entregue → mover para `specs/_archive/`.
 
+## Nomes de código na spec (`ui.md`, `design.md`, ADRs)
+O implementador copia os nomes que a spec fixa e o `reviewer` cobra; nome em português aqui vira renomeação no fim. Quem escreve a spec já usa **inglês** em rota (path e name), parâmetro e valor de query/filtro, chave de props e de JSON, página, componente, pasta, arquivo, tabela, coluna, nome de job e de métrica. pt-BR só em rótulo e texto visível; ao citar um rótulo, dê o identificador à parte (aba "Com problemas" → valor `problems`). Legado: prefixo ou família que já existe em português no projeto (ex.: `/relatorios`) pode ser estendido; segmento, pasta ou arquivo **novo** vai em inglês. O `conventions.md` do projeto vence, se disser outra coisa.
+
 ## Portões (tamanho G)
 1. `requirements.md` (e `ui.md`, se houver tela) prontos → **validação de domínio** (abaixo) → **o dono aprova os dois juntos, uma única vez** → segue. O que ele aprova é o que o produto faz e como aparece.
 2. `design.md` pronto → o orchestrator confere contra os requisitos e segue, sem pedir aprovação do dono (decisão técnica é do orchestrator e do `architect`; a decisão vai ao `decisions.md`). O dono só entra se o design exigir regra de negócio nova, ação irreversível, tema jurídico/fiscal ou produção.

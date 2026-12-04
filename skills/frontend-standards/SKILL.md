@@ -143,6 +143,7 @@ new Intl.DateTimeFormat('pt-BR', { timeZone: plant.tz, dateStyle: 'short', timeS
 - [ ] Typecheck, lint e testes verdes. Código gerado do OpenAPI sem diff.
 - [ ] `ui-review` rodada nos arquivos de UI alterados, sem achados do tipo **bloqueia**.
 - [ ] Visual coerente com o modo da tela (`ui-ux` §1) e com o design system. Captura de tela no PR quando o visual muda.
+- [ ] Sem componente ou estilo paralelo a padrão existente (tabela, paginação, campos, chips, mensagens...); padrão novo ou alterado aprovado pelo dono e com catálogo atualizado (`design-system` §3, "Reuso de padrões").
 - [ ] Quatro estados de UI tratados. Skeleton sem CLS.
 - [ ] Dado de servidor em cache de query, e não duplicado em store.
 - [ ] Stream com buffer e rAF, sem render por mensagem. Assinaturas limpas ao desmontar.

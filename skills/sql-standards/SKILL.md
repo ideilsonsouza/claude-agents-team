@@ -5,10 +5,11 @@ description: "Padrões de banco (PostgreSQL 18, notas MySQL 8.4): modelagem, mig
 
 # Padrões SQL e migrations
 
-Referência: **PostgreSQL 18** (fontes: docs 18 `sql-altertable`, `sql-createindex`, `explicit-locking` e release notes 18; GitLab migration style guide; squawkhq.com; verificado em 15/10/2026). Vale para qualquer ferramenta de migration (drizzle-kit, goose, golang-migrate, Lucid). Esta skill não cobre:
+Referência: **PostgreSQL 18** (fontes: docs 18 `sql-altertable`, `sql-createindex`, `explicit-locking` e release notes 18; GitLab migration style guide; squawkhq.com; verificado em 15/10/2026; regra do `metadata`: docs PG 18 `datatype-json`, `ddl-generated-columns`, MySQL 8.4 `json`, `data-type-defaults`, `json-validation-functions`, MariaDB `json-data-type`, `generated-columns`, verificado em 03/12/2026). Vale para qualquer ferramenta de migration (drizzle-kit, goose, golang-migrate, Lucid). Esta skill não cobre:
 - escala, tuning, PgBouncer, TimescaleDB e backup: `postgres-scaling`;
 - código Drizzle: `backend-drizzle`;
 - RLS e desenho multi-tenant: `architecture-scalability`.
+- projeto Supabase (RLS e grants da plataforma, Auth, Storage, Edge Functions, CLI): `supabase`. A skill oficial `supabase-postgres-best-practices` (v1.1.1, revisada em 25/11/2026) não virou skill nossa: PK, tipos, índice em FK, snake_case, `SKIP LOCKED`, deadlock, índices parcial/covering/GIN, pooling e `pg_stat_statements` já estão aqui e em `postgres-scaling`, e o exemplo de PK dela (UUIDv7 por extensão) é anterior ao `uuidv7()` nativo do PG 18. O que era novo (RLS: `(select auth.uid())`, índice na coluna da policy, função `SECURITY DEFINER` em schema privado) está em `supabase/references/auth-rls.md`.
 
 ## 1. Modelagem
 - **Nomes:** `snake_case`, tabelas no plural e FKs `<entidade>_id`.
@@ -34,6 +35,22 @@ Referência: **PostgreSQL 18** (fontes: docs 18 `sql-altertable`, `sql-createind
   - tempo: sempre `timestamptz`;
   - dinheiro: `bigint` em centavos (uma moeda, somas rápidas) ou `numeric(14,2)` ou mais casas (regra fiscal ou câmbio). **Nunca `float` nem `money`.**
 - **`jsonb`** serve para payload externo, atributos esparsos e configuração. **Não use** para campo filtrado ou ordenado com frequência, campo que precisa de FK ou `NOT NULL`, nem campo atualizado isoladamente com frequência (cada update reescreve o documento). O planner não tem estatística por chave.
+- **Colunas fixas para o essencial + `metadata jsonb` para o resto** (vale para todo projeto cujo banco tem tipo JSON; o `conventions.md` do projeto, se definir outra convenção, vence). Por quê: tabela com dezenas de colunas descritivas vira migration a cada atributo novo; o essencial em colunas mantém tipo, constraint, índice e estatística do planner, e o resto muda sem DDL.
+  - **Vira coluna própria:**
+    - identificação (`id`, chave natural, `slug`, nome), FKs e chave de tenant/organização;
+    - tudo que entra em `WHERE`, `JOIN`, `ORDER BY`, `GROUP BY` ou agregação;
+    - tudo com restrição (`NOT NULL`, `UNIQUE`, `CHECK`, FK) ou usado em política RLS;
+    - datas de controle (`created_at`, `updated_at`, `deleted_at`) e estado/tipo que dirige regra de negócio.
+  - **Vai para `metadata`:** atributos descritivos e opcionais, extras por tipo ou módulo, dado só exibido e informação que muda de forma com frequência.
+  - **Nunca no `metadata`:** segredo, credencial, dado pessoal sensível, valor monetário/fiscal, nada que precise de FK.
+  - **Declaração:** `metadata jsonb NOT NULL DEFAULT '{}'` + `CONSTRAINT <tabela>_metadata_check CHECK (jsonb_typeof(metadata) = 'object')`. O nome do campo é `metadata`.
+  - **Validação:** a aplicação valida o formato por tipo de registro (ex.: zod) antes de gravar; o `CHECK` acima é o mínimo no banco, para o documento ser sempre um objeto.
+  - **Índice:** só quando houver consulta dentro do `metadata`. GIN com `jsonb_path_ops` se a busca for só por contenção (`@>`, `@?`, `@@`; índice bem menor, mas não atende `?`, `?|`, `?&`); GIN padrão (`jsonb_ops`) se precisar de `?`; para uma chave só, índice de expressão (`((metadata -> 'tags'))`). Nunca índice "por garantia".
+  - **Promoção:** chave do `metadata` que passa a ser filtrada ou ordenada com frequência vira coluna, pelo expand/contract da seção 2: coluna nova, backfill em lotes a partir do JSON, leitura migra, e a chave sai do `metadata` num deploy posterior. Em tabela pequena, coluna gerada `STORED` (`GENERATED ALWAYS AS (metadata ->> 'k') STORED`) serve, mas reescreve a tabela e não permite escrever direto na coluna.
+  - **Limites do `jsonb`:** todo `UPDATE` trava e reescreve a linha inteira, então mantenha o documento pequeno e sem campo atualizado isoladamente com frequência. O documento deve ter estrutura razoavelmente fixa por tipo de registro, não vira "saco de qualquer coisa".
+  - **MySQL 8.4:** `JSON` não é indexado direto: crie coluna gerada sobre a chave e indexe-a (ou índice multi-valued para array). O default tem que ser expressão: `metadata JSON NOT NULL DEFAULT (JSON_OBJECT())`. A validação de formato pode ir no banco com `CHECK (JSON_SCHEMA_VALID('{"type":"object"}', metadata))`.
+  - **MariaDB:** `JSON` é apenas alias de `LONGTEXT` com `CHECK (JSON_VALID(...))`, sem formato binário. Indexe por coluna gerada (`VIRTUAL` ou `PERSISTENT`); o otimizador só usa a expressão virtual indexada em `WHERE` a partir da 11.8. Confirme no ambiente do projeto antes de adotar (`JSON_TYPE`, sintaxe do default: não verificado).
+  - Banco sem tipo JSON adequado (ex.: SQLite sem JSON1 no projeto): a regra não se aplica.
 - **Enumerações:**
   - `CHECK (status IN (...))` para valores estáveis;
   - tabela de referência com FK quando o valor tem atributos ou é editado pelo negócio;
@@ -158,6 +175,7 @@ RETURNING id;   -- guarda o max(id), pg_sleep(0.1), repete até 0 linhas; acompa
 - **INSTANT:** `ADD`/`DROP COLUMN`, rename, `SET/DROP DEFAULT` e acréscimo de valor no fim do `ENUM`. O limite é de **64 versões de linha** por tabela; depois disso exige rebuild.
 - **INPLACE:** índice secundário. **COPY:** mudança de tipo. Em tabela grande, use **gh-ost** (binlog ROW) ou pt-online-schema-change.
 - DDL **não é transacional** no MySQL: o `down` testado importa mais. Use `lock_wait_timeout` baixo.
+- Coluna `metadata` (JSON): ver a regra de modelagem na seção 1 (índice por coluna gerada, default por expressão).
 
 ## 4. Índices e consultas
 - **Índices:**

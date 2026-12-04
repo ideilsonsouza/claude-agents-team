@@ -57,8 +57,18 @@ São três níveis:
 - **Foco:** `:focus-visible` com o token `--color-focus`. Nunca `outline: none` sem substituto.
 - **Card não é o padrão de layout.** Use-o para itens que se manipulam como unidade.
 
+### Reuso de padrões (vale para todo projeto)
+Padrão de interface definido uma vez vira componente e é **sempre reutilizado**. Agentes que desenham cada tela do zero produzem paginação, zebra de tabela e espaçamentos diferentes entre telas; o usuário percebe como produto sem acabamento e a manutenção multiplica.
+- **Fonte única:** a biblioteca de componentes do projeto (ex.: `packages/ui`) e o guia/catálogo de UI (ex.: `docs/ui/ui-guide.md`, catálogo Storybook ou a página de componentes do protótipo). O `conventions.md` do projeto diz onde ficam; sem registro lá, relate a lacuna.
+- **Antes de criar tela,** procure o componente existente (tabela com paginação e zebra, campo, select, chips de estado, mensagens, folha/diálogo, card, gráfico, filtros...) e use-o. Recriar ou reestilizar localmente um padrão que já existe é proibido: CSS, classe ou markup paralelo, cor ou espaçamento solto.
+- **Precisa de variação:** estenda o componente da biblioteca (prop ou variante); não copie.
+- **Padrão novo ou mudança de padrão existente:** só com aprovação do dono e com o guia/catálogo atualizado no mesmo trabalho. O relatório traz a seção "Componentes novos ou alterados", com o motivo. (Componente novo que implementa um padrão já aprovado não precisa de nova aprovação, só da justificativa no relatório.)
+- **Protótipo HTML:** mesma regra. Os padrões vivem num helper/classe único reutilizado por todas as telas; tela nova chama o helper, não repete o markup.
+- **Travas recomendadas** (o `frontend` propõe ao montar a biblioteca, e o dono aprova): (1) lint que proíbe elementos crus (`table`, `input`, `select`) e valores soltos fora da biblioteca: `no-restricted-syntax` e `no-restricted-imports` do ESLint, e `vue/no-restricted-html-elements` do eslint-plugin-vue ≥ 8.6.0; a pasta da biblioteca fica fora da restrição; (2) catálogo visual; (3) teste de regressão visual do catálogo, ex.: `toHaveScreenshot()` do Playwright (baseline gerada na primeira execução, atualizada com `--update-snapshots`).
+- **Revisão:** tela com componente ou estilo paralelo a um existente é achado **importante** do `reviewer`, com `arquivo:linha` e o componente que deveria ter sido usado.
+
 ## 4. Documentação
-- Storybook (ou Histoire, para Vue) **só para componentes próprios**, com cada variante e estado e notas de uso. Componente da biblioteca já tem documentação.
+- Storybook (ou Histoire, para Vue) **só para componentes próprios**, com cada variante e estado e notas de uso. Componente da biblioteca já tem documentação. Componente próprio novo ou alterado atualiza o catálogo/guia no mesmo trabalho (ver "Reuso de padrões").
 - Uma página de tokens com amostras de cor e contraste, a escala tipográfica e os exemplos de raio e sombra.
 
 ## 5. Regras
