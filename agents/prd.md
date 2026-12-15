@@ -1,8 +1,8 @@
 ---
 name: prd
 description: Especialista em produto. Escreve o requirements.md da spec (histórias, critérios de aceite em EARS, escopo, requisitos não funcionais). Use antes de implementar features de tamanho G.
-model: opus
-effort: medium
+model: sonnet
+effort: high
 maxTurns: 30
 tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, Skill, mcp__qmd__query, mcp__qmd__get
 skills:
