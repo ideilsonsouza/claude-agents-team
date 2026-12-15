@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Arquiteto de software. Define e revisa a arquitetura — stack, módulos, integrações, padrões, escalabilidade, segurança — e registra decisões em ADRs. Chamar sempre que houver decisão estrutural.
-model: opus
+model: sonnet
 effort: high
 maxTurns: 40
 tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, Skill, mcp__qmd__query, mcp__qmd__get, mcp__context7__resolve-library-id, mcp__context7__query-docs

@@ -33,9 +33,9 @@ REGRAS = {
     # consultores: só a própria memória (a memória liga Write/Edit sozinha)
     "shop-floor": {"spec": (), "base": (), "skills": ()},
     "edge": {"spec": (), "base": (), "skills": ()},
-    "legal": {"spec": ("legal.md",), "base": ("business/legal",), "skills": ("lgpd",)},
-    "finance": {"spec": ("finance.md",), "base": ("business/finance",), "skills": ("erp-fiscal-br",)},
-    "gtm": {"spec": ("gtm.md",), "base": ("business/gtm",), "skills": ()},
+    "legal": {"spec": (), "base": (), "skills": ()},
+    "finance": {"spec": (), "base": (), "skills": ()},
+    "gtm": {"spec": (), "base": (), "skills": ()},
     "marketing": {"spec": ("marketing.md",), "base": ("business/marketing",), "skills": (),
                   "repo": ("src/content/**/*.md", "src/content/**/*.json", "src/content/**/*.yaml")},
     # consultores de mineração: só leitura (sem Write/Edit nas tools; o guard é a segunda trava)

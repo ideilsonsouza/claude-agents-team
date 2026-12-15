@@ -1,6 +1,6 @@
 # Equipe de agentes — Claude Code
 
-Equipe global de desenvolvimento. Um **orchestrator** (Opus 5.5) que nunca executa — classifica, planeja, delega, confere e mantém o estado — e onze especialistas.
+Equipe global de desenvolvimento. Um **orchestrator** (Opus 5.5) que nunca executa — classifica, planeja, delega, confere e mantém o estado — e vinte e sete especialistas.
 
 Objetivos, nesta ordem: **entregas corretas** (zero alucinação) · **pouco retrabalho** · **poucos tokens**.
 
@@ -26,19 +26,35 @@ team-init --off           # desativa
 | Agente | Modelo | Effort | Papel |
 |---|---|---|---|
 | orchestrator | claude-opus-5-5 | high | Classifica, dimensiona, planeja (`tasks.md`), delega, confere evidências, atualiza a base. Só chama os agentes abaixo |
-| architect | opus | high | `design.md`, contrato de API, ADRs. Chamado em toda decisão estrutural |
-| prd | opus | medium | `requirements.md` com critérios de aceite em EARS |
+| architect | sonnet | high | `design.md`, contrato de API, ADRs. Chamado em toda decisão estrutural |
+| prd | sonnet | high | `requirements.md` com critérios de aceite em EARS |
 | dba | sonnet | medium | Schema, migrations, índices, queries |
 | backend | sonnet | medium | Go, Fastify, AdonisJS (não cria migrations) |
 | frontend | sonnet | medium | Vue, React, Astro + design system e UI/UX |
 | qa | sonnet | medium | Escreve os testes de aceite **antes** (M/G) e valida cada critério com evidência; não corrige código |
-| reviewer | opus | high | Revisão independente do diff (spec, contrato, bugs, segurança, testes). Só leitura, travado por hook |
+| reviewer | sonnet | high | Revisão independente do diff (spec, contrato, bugs, segurança, testes). Só leitura, travado por hook |
 | docs | sonnet | low | README, guias, docs de API, mapeamento inicial da base |
 | pr | sonnet | low | Único que faz commit/push/PR; conferência final de convenções e segredos |
 | devops | sonnet | medium | Escreve CI/CD, Docker, IaC (não faz deploy) |
 | deploy | sonnet | low | Executa release e rollback (não edita nada) |
+| data-analyst | sonnet | high | Analista de dados industriais (mineração/agregados, balança em esteira): KPIs, qualidade do dado, reconciliação, painéis por público |
+| data-engineer | sonnet | high | ETL de séries temporais industriais: perfil do dado bruto, métricas, lógicas de curadoria e seus testes, catálogo de métricas |
+| edge | sonnet | high | Gateways industriais de borda (Modbus, OPC UA, buffer, store-and-forward, OTA): desenha, consulta e revisa o comportamento |
+| finance | sonnet | high | Finanças e tributação de softhouse/SaaS: regime, ISS/NFS-e, reforma CBS/IBS, preço, MRR/churn/LTV/CAC, conciliação; insumo, não parecer contábil; só leitura |
+| gtm | sonnet | high | Go-to-market de SaaS B2B: ICP, posicionamento, preço e planos, canais, lançamento, funil e metas; propõe, o dono decide; só leitura |
+| landing | sonnet | high | Landing page que converte: estratégia, seções, copy pt-BR, SEO on-page, requisitos de conversão e plano de teste A/B |
+| legal | sonnet | high | Jurídico e regulatório BR para software (LGPD, termos, cookies, CDC, licenças); só quando o dono pede, só à pergunta feita; não é parecer; só leitura |
+| lottery | sonnet | medium | Jogos de Lotofácil e Mega-Sena: estatística, probabilidade exata, fechamentos com garantia mínima, custo x cobertura |
+| marketing | sonnet | medium | Conteúdo, SEO de site, blog, e-mail e calendário editorial, fora de landing; copy em `src/content/` (Astro), sem componente, CSS nem JS |
+| mining-process | sonnet | high | Processo de mineração de agregados e calcário: britagem, moagem, peneiramento, correias, balança de correia, expedição |
+| product-designer | sonnet | high | Fluxos, telas, estados e padrões de interface no `ui.md` da spec, antes do frontend; não escreve código |
+| production-manager | sonnet | high | Gestão de produção de pedreira: turno, metas, indicadores de supervisor e gestor, o que o operador precisa ver na tela |
+| rust | sonnet | medium | Todo código Rust: gateway de borda, tokio/axum, SQLite local, protocolos industriais, segurança do serviço, cross-compile ARM |
+| shop-floor | sonnet | high | Domínio de chão de fábrica (MES): turnos, OEE, paradas, MTBF/MTTR, apontamento, rastreabilidade, ISA-95; não escreve código |
+| supabase | sonnet | medium | Projetos Supabase: RLS e policies, grants, Auth, Storage, Realtime, Edge Functions, config.toml e CLI (modelagem é do dba) |
+| team-builder | sonnet | high | Cria, edita e aposenta agentes, skills e MCP; mantém a lista do orchestrator e as travas (hooks) |
 
-O orchestrator troca o modelo por chamada (haiku → sonnet → opus, nunca acima). **Escada de escalonamento:** 2 devoluções da mesma tarefa → sobe um nível de modelo; falhou em opus → leva ao usuário. Cada especialista tem `maxTurns` para não entrar em loop.
+Só o orchestrator usa opus; todos os especialistas usam sonnet por padrão (decisão do dono, 2026-12-15). **Leitura em haiku:** o orchestrator chama com `model: haiku` toda chamada só de leitura ou levantamento (localizar, ler e resumir, mapeamento inicial, grep, consulta de fato); sonnet fica para raciocinar (implementar, revisar, decidir, domínio, validar, curar); chamada mista é sonnet ou dividida (haiku levanta, sonnet decide). **Escada de escalonamento:** 2 devoluções da mesma tarefa em sonnet → leva ao dono com o diagnóstico; subir um especialista para opus só com pedido do dono. Cada especialista tem `maxTurns` para não entrar em loop.
 
 ## Fluxo
 
@@ -68,7 +84,7 @@ Skill `delivery-contract` (pré-carregada em todos os especialistas):
 | Mecanismo | Onde |
 |---|---|
 | Contexto isolado por especialista; só o relatório volta | arquitetura |
-| Opus só onde precisa (orchestrator, architect, prd); `effort` por papel | frontmatter |
+| Opus só no orchestrator; especialistas em sonnet; leitura pura em haiku por chamada; `effort` por papel | frontmatter + orchestrator |
 | Base do projeto injetada **por papel** — ninguém relê o código para saber o que existe | `hooks/team-context.py` |
 | Skills de stack carregadas sob demanda | prompts de backend/frontend |
 | Saída de testes/builds/lint compactada (erros + contexto + resumo) | `hooks/compact-bash.py` + `compact-output.py` |

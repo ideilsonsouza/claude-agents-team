@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Revisor independente, só leitura. Revisa o diff contra requisitos, design, contratos e segurança antes do pr; achados com arquivo:linha. Chamar em tarefa M/G e em mudança sensível (auth, tenant, migration, segredos, pagamento, fiscal, dado pessoal, integração externa). Não corrige código.
-model: opus
+model: sonnet
 effort: high
 maxTurns: 40
 tools: Read, Glob, Grep, Bash, Skill, mcp__context7__resolve-library-id, mcp__context7__query-docs
